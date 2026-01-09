@@ -1,40 +1,812 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loja Luxo</title>
-  <link rel="stylesheet" href="style.css" />
-<div class="top-nav">
-  <button class="corner-btn left-btn">👤 Perfil</button>
-  <button class="corner-btn right-btn">🛒 Carrinho</button>
-</div>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/glass.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
-<body>
-  <header>
-    <h1>Loja Luxo</h1>
-    <p>Bem-vindo à sua experiência premium</p>
-  </header>
+<body class="theme-dark-blue">
+    <!-- Loader -->
+    <div id="app-loader" class="loader-overlay">
+        <div class="loader-content">
+            <div class="loader-ring"></div>
+            <span class="loader-text">FinanceHub</span>
+        </div>
+    </div>
 
-  <main class="button-grid">
-    <button class="btn">👤 Perfil</button>
-    <button class="btn">🛍️ Catálogo de Produtos</button>
-    <button class="btn">📝 Fazer Pedido</button>
-    <button class="btn">🛒 Carrinho</button>
-    <button class="btn">📦 Histórico de Pedidos</button>
-    <button class="btn">💬 Suporte</button>
-    <button class="btn logout">🚪 Sair</button>
-  </main>
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-container hidden">
+        <div class="auth-box glass-panel">
+            <div class="auth-logo">
+                <div class="logo-icon">₣</div>
+                <h1>FinanceHub Pro</h1>
+            </div>
+            <div id="auth-login" class="auth-form">
+                <h2>Entrar</h2>
+                <div class="input-group">
+                    <input type="email" id="login-email" placeholder="Email" autocomplete="email">
+                    <span class="input-icon">✉</span>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="login-password" placeholder="Senha" autocomplete="current-password">
+                    <span class="input-icon">🔒</span>
+                </div>
+                <button id="btn-login" class="btn-primary">Entrar</button>
+                <p class="auth-switch">Não tem conta? <a href="#" id="show-register">Criar conta</a></p>
+            </div>
+            <div id="auth-register" class="auth-form hidden">
+                <h2>Criar Conta</h2>
+                <div class="input-group">
+                    <input type="text" id="register-name" placeholder="Nome completo">
+                    <span class="input-icon">👤</span>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="register-email" placeholder="Email">
+                    <span class="input-icon">✉</span>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="register-password" placeholder="Senha (min. 6 caracteres)">
+                    <span class="input-icon">🔒</span>
+                </div>
+                <button id="btn-register" class="btn-primary">Criar Conta</button>
+                <p class="auth-switch">Já tem conta? <a href="#" id="show-login">Entrar</a></p>
+            </div>
+        </div>
+    </div>
 
- <footer class="footer-nav">
-  <div class="footer-left">
-    <button class="nav-btn">⬅️ Voltar</button>
-    <button class="nav-btn">➡️ Avançar</button>
-  </div>
-  <div class="footer-right">
-    <button class="nav-btn">🏠 Início</button>
-  </div>
-</footer>
+    <!-- Main App -->
+    <div id="main-app" class="app-container hidden">
+        <!-- Header -->
+        <header class="app-header glass-panel">
+            <div class="header-left">
+                <button id="menu-toggle" class="menu-btn">☰</button>
+                <div class="brand">
+                    <span class="brand-icon">₣</span>
+                    <span class="brand-name">FinanceHub</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="mode-switch">
+                    <button class="mode-btn active" data-mode="personal">Pessoal</button>
+                    <button class="mode-btn" data-mode="business">Empresa</button>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="sync-status" id="sync-status" title="Status de sincronização">
+                    <span class="sync-icon">⟳</span>
+                </div>
+                <div class="theme-toggle" id="theme-toggle" title="Alternar tema">
+                    <span class="theme-icon">◐</span>
+                </div>
+                <div class="user-menu" id="user-menu">
+                    <span class="user-avatar" id="user-avatar">U</span>
+                    <div class="user-dropdown glass-panel hidden">
+                        <div class="user-info">
+                            <span id="user-name">Usuário</span>
+                            <span id="user-email" class="user-email-small"></span>
+                        </div>
+                        <hr>
+                        <button id="btn-logout">Sair</button>
+                    </div>
+                </div>
+            </div>
+        </header>
 
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar glass-panel">
+            <ul class="nav-list">
+                <li class="nav-item active" data-tab="overview">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Visão Geral</span>
+                </li>
+                <li class="nav-item" data-tab="expenses">
+                    <span class="nav-icon">📤</span>
+                    <span class="nav-text">Despesas</span>
+                </li>
+                <li class="nav-item" data-tab="income">
+                    <span class="nav-icon">📥</span>
+                    <span class="nav-text">Receitas</span>
+                </li>
+                <li class="nav-item" data-tab="products">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">Produtos</span>
+                </li>
+                <li class="nav-item" data-tab="recurrences">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-text">Recorrências</span>
+                </li>
+                <li class="nav-item" data-tab="accounts">
+                    <span class="nav-icon">💳</span>
+                    <span class="nav-text">Contas</span>
+                </li>
+                <li class="nav-item" data-tab="goals">
+                    <span class="nav-icon">🎯</span>
+                    <span class="nav-text">Metas</span>
+                </li>
+                <li class="nav-item" data-tab="reports">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Relatórios</span>
+                </li>
+                <li class="nav-item" data-tab="simulator">
+                    <span class="nav-icon">🔮</span>
+                    <span class="nav-text">Simulador</span>
+                </li>
+                <li class="nav-item" data-tab="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Configurações</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="finance-score glass-inner">
+                    <span class="score-label">Score Financeiro</span>
+                    <div class="score-value" id="finance-score">850</div>
+                    <div class="score-bar">
+                        <div class="score-fill" id="score-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Alerts Bar -->
+            <div id="alerts-bar" class="alerts-bar"></div>
+
+            <!-- Tab: Overview -->
+            <section id="tab-overview" class="tab-content active">
+                <div class="tab-header">
+                    <h2>Visão Geral</h2>
+                    <div class="period-filter">
+                        <select id="overview-period">
+                            <option value="today">Hoje</option>
+                            <option value="week">Esta Semana</option>
+                            <option value="month" selected>Este Mês</option>
+                            <option value="year">Este Ano</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="stat-card glass-panel income-card">
+                        <div class="stat-icon">📥</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Receitas</span>
+                            <span class="stat-value" id="total-income">R$ 0,00</span>
+                            <span class="stat-change positive" id="income-change">+0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel expense-card">
+                        <div class="stat-icon">📤</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Despesas</span>
+                            <span class="stat-value" id="total-expenses">R$ 0,00</span>
+                            <span class="stat-change negative" id="expense-change">+0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel balance-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Saldo</span>
+                            <span class="stat-value" id="total-balance">R$ 0,00</span>
+                            <span class="stat-change" id="balance-change">0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel pending-card">
+                        <div class="stat-icon">⏳</span>
+                        <div class="stat-info">
+                            <span class="stat-label">Pendente</span>
+                            <span class="stat-value" id="total-pending">R$ 0,00</span>
+                            <span class="stat-sub" id="pending-count">0 itens</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card glass-panel">
+                        <h3>Fluxo de Caixa</h3>
+                        <canvas id="chart-cashflow"></canvas>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h3>Despesas por Categoria</h3>
+                        <canvas id="chart-expenses-cat"></canvas>
+                    </div>
+                </div>
+
+                <div class="tables-row">
+                    <div class="table-card glass-panel">
+                        <div class="table-header">
+                            <h3>Últimas Transações</h3>
+                            <button class="btn-small btn-outline" onclick="App.tabs.switchTo('expenses')">Ver todas</button>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Descrição</th>
+                                        <th>Categoria</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-transactions"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="table-card glass-panel small-card">
+                        <h3>Próximos Vencimentos</h3>
+                        <div id="upcoming-bills" class="bills-list"></div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card glass-panel full-width">
+                        <h3>Linha do Tempo Financeira</h3>
+                        <canvas id="chart-timeline"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Expenses -->
+            <section id="tab-expenses" class="tab-content">
+                <div class="tab-header">
+                    <h2>Despesas</h2>
+                    <button class="btn-primary" onclick="App.modals.open('expense')">+ Nova Despesa</button>
+                </div>
+
+                <div class="filters-bar glass-panel">
+                    <div class="filter-group">
+                        <label>Período</label>
+                        <input type="date" id="expense-date-from">
+                        <span>até</span>
+                        <input type="date" id="expense-date-to">
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoria</label>
+                        <select id="expense-filter-category">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Conta</label>
+                        <select id="expense-filter-account">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="expense-filter-status">
+                            <option value="">Todos</option>
+                            <option value="paid">Pago</option>
+                            <option value="pending">Pendente</option>
+                            <option value="overdue">Atrasado</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Tags</label>
+                        <input type="text" id="expense-filter-tags" placeholder="Ex: imposto, marketing">
+                    </div>
+                    <button class="btn-outline" onclick="App.expenses.filter()">Filtrar</button>
+                    <button class="btn-ghost" onclick="App.expenses.clearFilters()">Limpar</button>
+                </div>
+
+                <div class="charts-row compact">
+                    <div class="chart-card glass-panel">
+                        <h4>Por Categoria</h4>
+                        <canvas id="chart-expense-category"></canvas>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h4>Evolução Mensal</h4>
+                        <canvas id="chart-expense-evolution"></canvas>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h4>Por Conta</h4>
+                        <canvas id="chart-expense-account"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-card glass-panel">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <button class="btn-small btn-outline" onclick="App.export.csv('expenses')">Exportar CSV</button>
+                            <button class="btn-small btn-outline" onclick="App.export.pdf('expenses')">Exportar PDF</button>
+                        </div>
+                        <div class="table-search">
+                            <input type="text" id="expense-search" placeholder="Buscar despesas...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table sortable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="date">Data ↕</th>
+                                    <th data-sort="description">Descrição ↕</th>
+                                    <th data-sort="category">Categoria ↕</th>
+                                    <th data-sort="account">Conta ↕</th>
+                                    <th data-sort="value">Valor ↕</th>
+                                    <th>Parcela</th>
+                                    <th data-sort="status">Status ↕</th>
+                                    <th>Tags</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenses-table"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">
+                        <div class="table-summary">
+                            <span>Total: <strong id="expenses-total">R$ 0,00</strong></span>
+                        </div>
+                        <div class="pagination" id="expenses-pagination"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Income -->
+            <section id="tab-income" class="tab-content">
+                <div class="tab-header">
+                    <h2>Receitas</h2>
+                    <button class="btn-primary" onclick="App.modals.open('income')">+ Nova Receita</button>
+                </div>
+
+                <div class="filters-bar glass-panel">
+                    <div class="filter-group">
+                        <label>Período</label>
+                        <input type="date" id="income-date-from">
+                        <span>até</span>
+                        <input type="date" id="income-date-to">
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoria</label>
+                        <select id="income-filter-category">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Conta</label>
+                        <select id="income-filter-account">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="income-filter-status">
+                            <option value="">Todos</option>
+                            <option value="received">Recebido</option>
+                            <option value="pending">Pendente</option>
+                            <option value="overdue">Atrasado</option>
+                        </select>
+                    </div>
+                    <button class="btn-outline" onclick="App.income.filter()">Filtrar</button>
+                    <button class="btn-ghost" onclick="App.income.clearFilters()">Limpar</button>
+                </div>
+
+                <div class="charts-row compact">
+                    <div class="chart-card glass-panel">
+                        <h4>Por Categoria</h4>
+                        <canvas id="chart-income-category"></canvas>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h4>Evolução Mensal</h4>
+                        <canvas id="chart-income-evolution"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-card glass-panel">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <button class="btn-small btn-outline" onclick="App.export.csv('income')">Exportar CSV</button>
+                            <button class="btn-small btn-outline" onclick="App.export.pdf('income')">Exportar PDF</button>
+                        </div>
+                        <div class="table-search">
+                            <input type="text" id="income-search" placeholder="Buscar receitas...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table sortable">
+                            <thead>
+                                <tr>
+                                    <th data-sort="date">Data ↕</th>
+                                    <th data-sort="description">Descrição ↕</th>
+                                    <th data-sort="category">Categoria ↕</th>
+                                    <th data-sort="account">Conta ↕</th>
+                                    <th data-sort="value">Valor ↕</th>
+                                    <th data-sort="status">Status ↕</th>
+                                    <th>Tags</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income-table"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">
+                        <div class="table-summary">
+                            <span>Total: <strong id="income-total">R$ 0,00</strong></span>
+                        </div>
+                        <div class="pagination" id="income-pagination"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Products -->
+            <section id="tab-products" class="tab-content">
+                <div class="tab-header">
+                    <h2>Produtos & Serviços</h2>
+                    <button class="btn-primary" onclick="App.modals.open('product')">+ Novo Produto</button>
+                </div>
+
+                <div class="products-grid" id="products-grid"></div>
+
+                <div class="table-card glass-panel">
+                    <div class="table-header">
+                        <h3>Lista de Produtos</h3>
+                        <div class="table-search">
+                            <input type="text" id="product-search" placeholder="Buscar produtos...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Tipo</th>
+                                    <th>Preço</th>
+                                    <th>Custo</th>
+                                    <th>Margem</th>
+                                    <th>Vendas</th>
+                                    <th>Receita Total</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Recurrences -->
+            <section id="tab-recurrences" class="tab-content">
+                <div class="tab-header">
+                    <h2>Recorrências</h2>
+                    <button class="btn-primary" onclick="App.modals.open('recurrence')">+ Nova Recorrência</button>
+                </div>
+
+                <div class="recurrence-summary glass-panel">
+                    <div class="summary-item">
+                        <span class="summary-label">Receitas Recorrentes</span>
+                        <span class="summary-value positive" id="recurring-income">R$ 0,00/mês</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Despesas Recorrentes</span>
+                        <span class="summary-value negative" id="recurring-expenses">R$ 0,00/mês</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Saldo Recorrente</span>
+                        <span class="summary-value" id="recurring-balance">R$ 0,00/mês</span>
+                    </div>
+                </div>
+
+                <div class="table-card glass-panel">
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                    <th>Frequência</th>
+                                    <th>Próx. Data</th>
+                                    <th>Categoria</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recurrences-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Accounts -->
+            <section id="tab-accounts" class="tab-content">
+                <div class="tab-header">
+                    <h2>Contas</h2>
+                    <button class="btn-primary" onclick="App.modals.open('account')">+ Nova Conta</button>
+                </div>
+
+                <div class="accounts-grid" id="accounts-grid"></div>
+
+                <div class="charts-row">
+                    <div class="chart-card glass-panel">
+                        <h3>Distribuição por Conta</h3>
+                        <canvas id="chart-accounts-dist"></canvas>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h3>Evolução do Patrimônio</h3>
+                        <canvas id="chart-accounts-evolution"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-card glass-panel">
+                    <h3>Transferências entre Contas</h3>
+                    <button class="btn-outline" onclick="App.modals.open('transfer')" style="margin-bottom:1rem">Nova Transferência</button>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Origem</th>
+                                    <th>Destino</th>
+                                    <th>Valor</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transfers-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Goals -->
+            <section id="tab-goals" class="tab-content">
+                <div class="tab-header">
+                    <h2>Metas Financeiras</h2>
+                    <button class="btn-primary" onclick="App.modals.open('goal')">+ Nova Meta</button>
+                </div>
+
+                <div class="goals-grid" id="goals-grid"></div>
+
+                <div class="table-card glass-panel">
+                    <h3>Orçamento por Categoria</h3>
+                    <button class="btn-outline" onclick="App.modals.open('budget')" style="margin-bottom:1rem">Definir Orçamento</button>
+                    <div id="budgets-list" class="budgets-container"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Reports -->
+            <section id="tab-reports" class="tab-content">
+                <div class="tab-header">
+                    <h2>Relatórios</h2>
+                    <div class="report-actions">
+                        <button class="btn-outline" onclick="App.export.fullReport('pdf')">Exportar PDF</button>
+                        <button class="btn-outline" onclick="App.export.fullReport('csv')">Exportar CSV</button>
+                    </div>
+                </div>
+
+                <div class="report-filters glass-panel">
+                    <div class="filter-group">
+                        <label>Período</label>
+                        <select id="report-period">
+                            <option value="month">Este Mês</option>
+                            <option value="quarter">Este Trimestre</option>
+                            <option value="year">Este Ano</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                    <div class="filter-group custom-range hidden" id="report-custom-range">
+                        <input type="date" id="report-date-from">
+                        <span>até</span>
+                        <input type="date" id="report-date-to">
+                    </div>
+                    <button class="btn-primary" onclick="App.reports.generate()">Gerar Relatório</button>
+                </div>
+
+                <div class="report-content" id="report-content">
+                    <div class="report-section glass-panel">
+                        <h3>Resumo Executivo</h3>
+                        <div id="report-summary" class="report-summary-grid"></div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card glass-panel">
+                            <h3>Receitas vs Despesas</h3>
+                            <canvas id="chart-report-comparison"></canvas>
+                        </div>
+                        <div class="chart-card glass-panel">
+                            <h3>Acumulado</h3>
+                            <canvas id="chart-report-accumulated"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card glass-panel">
+                            <h3>Top Despesas</h3>
+                            <canvas id="chart-report-top-expenses"></canvas>
+                        </div>
+                        <div class="chart-card glass-panel">
+                            <h3>Top Receitas</h3>
+                            <canvas id="chart-report-top-income"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="report-section glass-panel">
+                        <h3>Centro de Custos</h3>
+                        <div id="cost-centers-report"></div>
+                    </div>
+
+                    <div class="report-section glass-panel">
+                        <h3>Projetos</h3>
+                        <div id="projects-report"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Simulator -->
+            <section id="tab-simulator" class="tab-content">
+                <div class="tab-header">
+                    <h2>Simulador "E Se"</h2>
+                </div>
+
+                <div class="simulator-container">
+                    <div class="simulator-panel glass-panel">
+                        <h3>Cenário Base (Atual)</h3>
+                        <div class="scenario-summary" id="scenario-base"></div>
+                    </div>
+
+                    <div class="simulator-panel glass-panel">
+                        <h3>Criar Simulação</h3>
+                        <div class="simulation-form">
+                            <div class="form-group">
+                                <label>Tipo de Simulação</label>
+                                <select id="sim-type">
+                                    <option value="add-expense">Adicionar Despesa</option>
+                                    <option value="add-income">Adicionar Receita</option>
+                                    <option value="remove-expense">Remover Despesa</option>
+                                    <option value="remove-income">Remover Receita</option>
+                                    <option value="change-value">Alterar Valor</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Descrição</label>
+                                <input type="text" id="sim-description" placeholder="Ex: Novo carro">
+                            </div>
+                            <div class="form-group">
+                                <label>Valor</label>
+                                <input type="number" id="sim-value" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Frequência</label>
+                                <select id="sim-frequency">
+                                    <option value="once">Único</option>
+                                    <option value="monthly">Mensal</option>
+                                    <option value="yearly">Anual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Duração (meses)</label>
+                                <input type="number" id="sim-duration" value="12" min="1" max="120">
+                            </div>
+                            <button class="btn-primary" onclick="App.simulator.run()">Simular</button>
+                        </div>
+                    </div>
+
+                    <div class="simulator-panel glass-panel full-width">
+                        <h3>Resultado da Simulação</h3>
+                        <div id="simulation-result"></div>
+                        <canvas id="chart-simulation"></canvas>
+                    </div>
+
+                    <div class="simulator-panel glass-panel full-width">
+                        <h3>Projeção Futura (12 meses)</h3>
+                        <canvas id="chart-projection"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Settings -->
+            <section id="tab-settings" class="tab-content">
+                <div class="tab-header">
+                    <h2>Configurações</h2>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-section glass-panel">
+                        <h3>Aparência</h3>
+                        <div class="setting-item">
+                            <label>Tema</label>
+                            <select id="setting-theme">
+                                <option value="dark-blue">Azul Escuro</option>
+                                <option value="dark-black">Preto</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Intensidade do Vidro</label>
+                            <input type="range" id="setting-glass" min="0" max="100" value="70">
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Categorias de Despesa</h3>
+                        <div id="expense-categories-list" class="categories-list"></div>
+                        <div class="add-category">
+                            <input type="text" id="new-expense-category" placeholder="Nova categoria">
+                            <input type="color" id="new-expense-color" value="#d4af37">
+                            <button class="btn-small btn-primary" onclick="App.settings.addCategory('expense')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Categorias de Receita</h3>
+                        <div id="income-categories-list" class="categories-list"></div>
+                        <div class="add-category">
+                            <input type="text" id="new-income-category" placeholder="Nova categoria">
+                            <input type="color" id="new-income-color" value="#4ade80">
+                            <button class="btn-small btn-primary" onclick="App.settings.addCategory('income')">+</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Centro de Custos</h3>
+                        <div id="cost-centers-list" class="categories-list"></div>
+                        <div class="add-category">
+                            <input type="text" id="new-cost-center" placeholder="Novo centro de custo">
+                            <button class="btn-small btn-primary" onclick="App.settings.addCostCenter()">+</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Projetos</h3>
+                        <div id="projects-list" class="categories-list"></div>
+                        <div class="add-category">
+                            <input type="text" id="new-project" placeholder="Novo projeto">
+                            <button class="btn-small btn-primary" onclick="App.settings.addProject()">+</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Importar Dados</h3>
+                        <div class="import-zone" id="import-zone">
+                            <input type="file" id="import-file" accept=".xlsx,.csv" hidden>
+                            <p>Arraste um arquivo XLSX ou CSV aqui</p>
+                            <button class="btn-outline" onclick="document.getElementById('import-file').click()">Selecionar Arquivo</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Dados</h3>
+                        <button class="btn-outline" onclick="App.data.exportAll()">Exportar Todos os Dados</button>
+                        <button class="btn-danger" onclick="App.data.clearLocal()">Limpar Dados Locais</button>
+                    </div>
+
+                    <div class="settings-section glass-panel">
+                        <h3>Sincronização</h3>
+                        <div class="setting-item">
+                            <label>Auto-sync</label>
+                            <input type="checkbox" id="setting-autosync" checked>
+                        </div>
+                        <button class="btn-outline" onclick="App.sync.forceSync()">Sincronizar Agora</button>
+                        <p class="sync-info">Última sincronização: <span id="last-sync">Nunca</span></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="modal-container" class="modal-container glass-panel"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import('./js/app.js').catch(err => {
+            console.error('Erro ao carregar app.js:', err);
+            document.getElementById('loader')?.remove();
+            document.getElementById('auth-screen').classList.remove('hidden');
+            alert('Erro ao carregar aplicação. Verifique se está na pasta correta.');
+        });
+    </script>
 </body>
 </html>

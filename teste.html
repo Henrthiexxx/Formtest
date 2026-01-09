@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><title>Teste Módulos</title></head>
+<body>
+<h1>Testando módulos...</h1>
+<pre id="log"></pre>
+<script type="module">
+const log = (msg) => {
+    document.getElementById('log').textContent += msg + '\n';
+    console.log(msg);
+};
+
+const modules = [
+    'firebase-config',
+    'utils',
+    'auth',
+    'modals',
+    'accounts',
+    'categories',
+    'transactions',
+    'recurrences',
+    'goals',
+    'charts',
+    'reports',
+    'simulator',
+    'alerts',
+    'sync',
+    'settings',
+    'export'
+];
+
+for (const mod of modules) {
+    try {
+        await import(`./js/modules/${mod}.js`);
+        log(`✓ ${mod}.js OK`);
+    } catch (err) {
+        log(`✗ ${mod}.js ERRO: ${err.message}`);
+    }
+}
+
+log('\n--- Testando app.js ---');
+try {
+    await import('./js/app.js');
+    log('✓ app.js OK');
+} catch (err) {
+    log(`✗ app.js ERRO: ${err.message}`);
+}
+</script>
+</body>
+</html>

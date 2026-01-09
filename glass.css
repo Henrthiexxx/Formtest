@@ -1,0 +1,306 @@
+/* ═══════════════════════════════════════════════════════════
+   GLASS / AERO EFFECT - Windows 7 Style
+═══════════════════════════════════════════════════════════ */
+
+/* Glass Panel Base */
+.glass-panel {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: 
+        0 8px 32px var(--shadow-color),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Glass shine effect */
+.glass-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.02) 50%,
+        transparent 100%
+    );
+    pointer-events: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* Inner glass for nested elements */
+.glass-inner {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+}
+
+/* Glass hover effect */
+.glass-panel:hover {
+    border-color: var(--border-glow);
+    box-shadow: 
+        0 8px 32px var(--shadow-color),
+        0 0 20px rgba(212, 175, 55, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Gold glow for important cards */
+.stat-card.glass-panel:hover {
+    box-shadow: 
+        0 8px 32px var(--shadow-color),
+        0 0 30px rgba(212, 175, 55, 0.15);
+}
+
+/* Theme-specific glass adjustments */
+.theme-dark-blue .glass-panel {
+    background: rgba(15, 39, 68, var(--glass-opacity, 0.7));
+}
+
+.theme-dark-black .glass-panel {
+    background: rgba(23, 23, 23, var(--glass-opacity, 0.75));
+}
+
+/* Aero border glow animation */
+@keyframes aeroGlow {
+    0%, 100% {
+        box-shadow: 
+            0 8px 32px var(--shadow-color),
+            0 0 20px rgba(212, 175, 55, 0.1);
+    }
+    50% {
+        box-shadow: 
+            0 8px 32px var(--shadow-color),
+            0 0 30px rgba(212, 175, 55, 0.2);
+    }
+}
+
+.glass-panel.glowing {
+    animation: aeroGlow 2s ease-in-out infinite;
+}
+
+/* Frosted glass for modals */
+.modal-overlay {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-container.glass-panel {
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Glass buttons */
+.btn-glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    transition: all var(--transition-fast);
+}
+
+.btn-glass:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--gold);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+}
+
+/* Sidebar glass effect */
+.sidebar.glass-panel {
+    border-right: 1px solid var(--border-color);
+    border-radius: 0;
+}
+
+.sidebar.glass-panel::before {
+    border-radius: 0;
+}
+
+/* Header glass */
+.app-header.glass-panel {
+    border-radius: 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.app-header.glass-panel::before {
+    border-radius: 0;
+}
+
+/* Card-specific glass treatments */
+.stat-card.glass-panel::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.stat-card.glass-panel:hover::after {
+    opacity: 0.5;
+}
+
+/* Chart card glass */
+.chart-card.glass-panel {
+    overflow: visible;
+}
+
+.chart-card.glass-panel::before {
+    height: 30%;
+}
+
+/* Table card glass */
+.table-card.glass-panel {
+    overflow: hidden;
+}
+
+/* Settings section glass */
+.settings-section.glass-panel {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.settings-section.glass-panel:hover {
+    transform: translateY(-2px);
+}
+
+/* Account card glass with icon reflection */
+.account-card.glass-panel {
+    transition: all var(--transition-normal);
+}
+
+.account-card.glass-panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+        0 12px 40px var(--shadow-color),
+        0 0 30px rgba(212, 175, 55, 0.15);
+}
+
+/* Goal card progress glow */
+.goal-card.glass-panel .progress-fill {
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+/* Dropdown glass */
+.user-dropdown.glass-panel {
+    border-radius: var(--radius-md);
+    overflow: visible;
+}
+
+/* Toast glass effect */
+.toast {
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Alert glass effect */
+.alert {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Import zone glass */
+.import-zone {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(4px);
+}
+
+/* Filter bar glass */
+.filters-bar.glass-panel {
+    backdrop-filter: blur(8px);
+}
+
+/* Report section glass */
+.report-section.glass-panel::before {
+    height: 20%;
+}
+
+/* Simulator panel glass */
+.simulator-panel.glass-panel:hover {
+    border-color: var(--border-glow);
+}
+
+/* Mobile sidebar glass overlay */
+@media (max-width: 768px) {
+    .sidebar.glass-panel {
+        box-shadow: 4px 0 20px var(--shadow-color);
+    }
+}
+
+/* Reduce blur for performance on lower-end devices */
+@media (prefers-reduced-motion: reduce) {
+    .glass-panel {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+    
+    .glass-panel.glowing {
+        animation: none;
+    }
+}
+
+/* Gold accent highlights */
+.gold-accent {
+    position: relative;
+}
+
+.gold-accent::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* Reflection effect for premium feel */
+.glass-reflection {
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-reflection::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.03) 50%,
+        transparent 60%
+    );
+    transform: rotate(45deg);
+    animation: reflection 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes reflection {
+    0%, 100% { transform: rotate(45deg) translateX(-100%); }
+    50% { transform: rotate(45deg) translateX(100%); }
+}
+
+/* Disable reflection animation by default, enable on hover */
+.glass-reflection::after {
+    animation: none;
+    opacity: 0;
+}
+
+.glass-reflection:hover::after {
+    animation: reflection 1.5s ease-in-out;
+    opacity: 1;
+}
